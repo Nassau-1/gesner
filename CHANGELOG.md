@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased · 2026-11-30
+## 1.0.2 · 2026-11-30
 
 - Export selected DocSend tabs to individual native-resolution PDFs in one chosen folder.
+- Load slides through the page picker when a presentation hides inactive pages.
 
 ## 1.0.1 — 2026-11-02
 

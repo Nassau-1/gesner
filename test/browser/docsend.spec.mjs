@@ -44,6 +44,29 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
           },{once:true});
           </script>`});
       }
+      if (route.request().url().endsWith("last")) {
+        const slides=Array.from({length:18},(_,i)=>
+          `<div class="item ${i===0?"active":""}"><div class="viewer_content-container">
+            <img class="page-view" data-pagenum="${i+1}" ${i<11?'src="'+cdn+'?i=0"':""}></div></div>`).join("");
+        return route.fulfill({contentType:"text/html",body:`<title>DocSend</title>
+          <style>.item:not(.active){display:none}</style>
+          <div><span id="page-number">1</span> / 18</div><button id="page-picker">Pages</button>
+          <div class="carousel">${slides}</div><div id="page-picker-modal" hidden></div>
+          <script>
+          const modal=document.querySelector("#page-picker-modal");
+          for(const img of document.querySelectorAll(".page-view")){
+            const thumb=document.createElement("button");
+            thumb.className="document-thumb-container";thumb.dataset.pageNum=img.dataset.pagenum;
+            thumb.onclick=()=>{
+              document.querySelector(".item.active").classList.remove("active");
+              img.closest(".item").classList.add("active");modal.hidden=true;
+              img.src="${cdn}?i=1";document.querySelector("#page-number").textContent=img.dataset.pagenum;
+            };
+            modal.append(thumb);
+          }
+          document.querySelector("#page-picker").onclick=()=>{modal.hidden=false;};
+          </script>`});
+      }
       const missing=route.request().url().endsWith("broken");
       return route.fulfill({contentType:"text/html",body:`<title>DocSend</title><div><span id="page-number">1</span> / 2</div>
         <img class="page-view" data-pagenum="1" width="160" src="${cdn}?i=0">
@@ -63,7 +86,13 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
       window.picks=0;window.showDirectoryPicker=async()=>{window.picks++;return navigator.storage.getDirectory();};
     });
     await ui.getByRole("button",{name:"Choose folder and export PDFs"}).click();
-    await expect(ui.locator("#docsend-status")).toContainText("DocSend - last.pdf");
+    await expect(ui.locator("#docsend-status")).toContainText("DocSend - last.pdf",{timeout:20000});
+    const slideCount=await ui.evaluate(async()=>{
+      const dir=await navigator.storage.getDirectory();
+      const file=await (await dir.getFileHandle("DocSend - last.pdf")).getFile();
+      return (await file.text()).match(/\/Count (\d+) /)?.[1];
+    });
+    expect(slideCount).toBe("18");
     await expect(ui.locator("#docsend-status")).toContainText("Page 2: Document page unavailable.");
     const result=await ui.evaluate(async()=>{
       const dir=await navigator.storage.getDirectory();
@@ -83,6 +112,6 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
       expect([...pixels.subarray(0,3)]).toEqual(i%2===0?[255,0,0]:[0,0,255]);
     }
     await ui.getByRole("button",{name:"Choose folder and export PDFs"}).click();
-    await expect(ui.locator("#docsend-status")).toContainText("DocSend - last (2).pdf");
+    await expect(ui.locator("#docsend-status")).toContainText("DocSend - last (2).pdf",{timeout:20000});
   } finally {await context.close();}
 });

@@ -26,6 +26,28 @@ async function inspectPage(number: number, expectedUrl: string) {
   const initial = document.querySelector<HTMLImageElement>(selector);
   if (!initial) return {error:"Document page unavailable."};
   const end = Date.now() + 20000;
+  // In slide mode inactive pages have no layout box. Navigate with the reader's picker.
+  const inactiveSlide = initial.closest(".carousel:not(.vertical) .item:not(.active)");
+  if (inactiveSlide && !(initial.complete && initial.naturalWidth > 1 && initial.naturalHeight > 1)) {
+    const picker = document.querySelector<HTMLButtonElement>("#page-picker");
+    if (!picker) return {error:"The slide picker is unavailable."};
+    const modal = document.querySelector("#page-picker-modal");
+    if (!modal?.getClientRects().length) picker.click();
+    const selector = `#page-picker-modal .document-thumb-container[data-page-num="${number}"]`;
+    let lastClick = 0;
+    do {
+      const thumb = document.querySelector<HTMLElement>(selector);
+      const visible = thumb && thumb.getClientRects().length > 0;
+      if (lastClick && !visible) break;
+      if (visible && Date.now() - lastClick >= 1000) {
+        thumb.scrollIntoView({block:"nearest",behavior:"instant"});
+        (thumb.querySelector("img") ?? thumb).click();
+        lastClick = Date.now();
+      }
+      await new Promise(resolve => setTimeout(resolve,150));
+    } while (Date.now() < end);
+    if (!lastClick) return {error:"The slide picker did not display the requested page."};
+  }
   let scrolled: Element | null = null;
   do {
     const img = document.querySelector<HTMLImageElement>(selector);
