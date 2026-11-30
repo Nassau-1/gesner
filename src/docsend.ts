@@ -25,29 +25,33 @@ async function inspectPage(number: number, expectedUrl: string) {
   const selector = `img.page-view[data-pagenum="${number}"]`;
   const initial = document.querySelector<HTMLImageElement>(selector);
   if (!initial) return {error:"Document page unavailable."};
-  const end = Date.now() + 20000;
-  // In slide mode inactive pages have no layout box. Navigate with the reader's picker.
-  const inactiveSlide = initial.closest(".carousel:not(.vertical) .item:not(.active)");
-  if (inactiveSlide && !(initial.complete && initial.naturalWidth > 1 && initial.naturalHeight > 1)) {
-    const picker = document.querySelector<HTMLButtonElement>("#page-picker");
-    if (!picker) return {error:"The slide picker is unavailable."};
-    const modal = document.querySelector("#page-picker-modal");
-    if (!modal?.getClientRects().length) picker.click();
-    const selector = `#page-picker-modal .document-thumb-container[data-page-num="${number}"]`;
-    let lastClick = 0;
-    do {
-      const thumb = document.querySelector<HTMLElement>(selector);
-      const visible = thumb && thumb.getClientRects().length > 0;
-      if (lastClick && !visible) break;
-      if (visible && Date.now() - lastClick >= 1000) {
-        thumb.scrollIntoView({block:"nearest",behavior:"instant"});
-        (thumb.querySelector("img") ?? thumb).click();
-        lastClick = Date.now();
+  const carousel = initial.closest(".carousel:not(.vertical)");
+  if (carousel && !(initial.complete && initial.naturalWidth > 1 && initial.naturalHeight > 1)) {
+    const position = () => Number(document.querySelector("#page-number")?.textContent?.trim());
+    const active = () => Number(carousel.querySelector<HTMLImageElement>(".item.active img.page-view")?.dataset.pagenum);
+    let lastMove = 0;
+    let previous = 0;
+    let stallDeadline = Date.now() + 15000;
+    const navigationDeadline = Date.now() + 15000 + 2000 * Math.abs(position() - number);
+    while (position() !== number || active() !== number) {
+      const current = position();
+      if (Date.now() > Math.min(stallDeadline, navigationDeadline))
+        return {error:`Slide navigation stopped at ${current} of ${total}.`};
+      if (current >= 1 && current <= total && current === active() && current !== number) {
+        if (previous !== current) stallDeadline = Date.now() + 15000;
+        if (previous !== current || Date.now() - lastMove >= 1500) {
+          const control = current < number ? "#nextPageButton" : "#prevPageButton";
+          const button = document.querySelector<HTMLElement>(control);
+          if (!button) return {error:"The slide navigation control is unavailable."};
+          previous = current;
+          lastMove = Date.now();
+          button.click();
+        }
       }
-      await new Promise(resolve => setTimeout(resolve,150));
-    } while (Date.now() < end);
-    if (!lastClick) return {error:"The slide picker did not display the requested page."};
+      await new Promise(resolve => setTimeout(resolve,100));
+    }
   }
+  const end = Date.now() + 20000;
   let scrolled: Element | null = null;
   do {
     const img = document.querySelector<HTMLImageElement>(selector);

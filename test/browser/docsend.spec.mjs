@@ -60,22 +60,28 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
             <img class="page-view" data-pagenum="${i+1}" ${i<11?'src="'+cdn+'?i=0"':""}></div></div>`).join("");
         return route.fulfill({contentType:"text/html",body:`<title>DocSend</title>
           <style>.item:not(.active){display:none}</style>
-          <div><span id="page-number">1</span> / 18</div><button id="page-picker">Pages</button>
-          <div class="carousel">${slides}</div><div id="page-picker-modal" hidden></div>
+          <div><span id="page-number">1</span> / 18</div>
+          <button id="prevPageButton">Previous</button><button id="nextPageButton">Next</button>
+          <div class="carousel">${slides}</div>
           <script>
-          const modal=document.querySelector("#page-picker-modal");
-          for(const img of document.querySelectorAll(".page-view")){
-            const thumb=document.createElement("button");
-            thumb.className="document-thumb-container";thumb.dataset.pageNum=img.dataset.pagenum;
-            thumb.onclick=()=>{
+          let moving=false;
+          function move(delta) {
+            if(moving)return;
+            const counter=document.querySelector("#page-number");
+            const n=Number(counter.textContent)+delta;
+            if(n<1 || n>18)return;
+            moving=true;
+            counter.textContent=n;
+            setTimeout(()=>{
+              const img=document.querySelector('[data-pagenum="'+n+'"]');
               document.querySelector(".item.active").classList.remove("active");
-              img.closest(".item").classList.add("active");modal.hidden=true;
-              img.src="${cdn}?i=1"+(${stale} && img.dataset.pagenum==="12"?"&expired=1":"");
-              document.querySelector("#page-number").textContent=img.dataset.pagenum;
-            };
-            modal.append(thumb);
+              img.closest(".item").classList.add("active");
+              img.src="${cdn}?i="+(n%2)+(${stale} && n===12?"&expired=1":"");
+              moving=false;
+            },25);
           }
-          document.querySelector("#page-picker").onclick=()=>{modal.hidden=false;};
+          document.querySelector("#prevPageButton").onclick=()=>move(-1);
+          document.querySelector("#nextPageButton").onclick=()=>move(1);
           </script>`});
       }
       const missing=route.request().url().endsWith("broken");
