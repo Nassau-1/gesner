@@ -25,8 +25,16 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
       return c.toDataURL().split(",")[1];
     }));
     const cdn="https://d1w23mbn7zzg6q.cloudfront.net/fetch/image";
-    await context.route(cdn+"?*",route=>route.fulfill({contentType:"image/png",
-      body:Buffer.from(images[Number(new URL(route.request().url()).searchParams.get("i"))],"base64")}));
+    let deckLoads=0;
+    let expiredFetches=0;
+    await context.route(cdn+"?*",route=>{
+      const params=new URL(route.request().url()).searchParams;
+      if (params.has("expired") && route.request().resourceType()==="fetch") {
+        expiredFetches++;
+        return route.fulfill({status:403,body:"Expired"});
+      }
+      return route.fulfill({contentType:"image/png",body:Buffer.from(images[Number(params.get("i"))],"base64")});
+    });
     await context.route("https://docsend.com/view/*",route=>{
       if (route.request().url().endsWith("first")) {
         const loaded = Array.from({length:11}, (_,i) =>
@@ -45,6 +53,8 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
           </script>`});
       }
       if (route.request().url().endsWith("last")) {
+        deckLoads++;
+        const stale = deckLoads===1;
         const slides=Array.from({length:18},(_,i)=>
           `<div class="item ${i===0?"active":""}"><div class="viewer_content-container">
             <img class="page-view" data-pagenum="${i+1}" ${i<11?'src="'+cdn+'?i=0"':""}></div></div>`).join("");
@@ -60,7 +70,8 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
             thumb.onclick=()=>{
               document.querySelector(".item.active").classList.remove("active");
               img.closest(".item").classList.add("active");modal.hidden=true;
-              img.src="${cdn}?i=1";document.querySelector("#page-number").textContent=img.dataset.pagenum;
+              img.src="${cdn}?i=1"+(${stale} && img.dataset.pagenum==="12"?"&expired=1":"");
+              document.querySelector("#page-number").textContent=img.dataset.pagenum;
             };
             modal.append(thumb);
           }
@@ -93,6 +104,8 @@ test("highlighted DocSend tabs export once at native resolution and isolate miss
       return (await file.text()).match(/\/Count (\d+) /)?.[1];
     });
     expect(slideCount).toBe("18");
+    expect(expiredFetches).toBe(1);
+    expect(deckLoads).toBe(2);
     await expect(ui.locator("#docsend-status")).toContainText("Page 2: Document page unavailable.");
     const result=await ui.evaluate(async()=>{
       const dir=await navigator.storage.getDirectory();

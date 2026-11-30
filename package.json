@@ -1,6 +1,6 @@
 {
   "name": "gesner",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "description": "Fully local web data extraction. No telemetry, no accounts, no paid tiers.",

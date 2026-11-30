@@ -64,11 +64,29 @@ async function inspectPage(number: number, expectedUrl: string) {
   return {error:"DocSend did not load the page image within 20 seconds."};
 }
 
+async function refreshReader(tabId: number, url: string, previousDocument: string) {
+  if ((await chrome.tabs.get(tabId)).url !== url) throw new Error("The source tab changed.");
+  await chrome.tabs.reload(tabId, {bypassCache:true});
+  const deadline = Date.now() + 30000;
+  do {
+    await new Promise(resolve => setTimeout(resolve,250));
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.url !== url) throw new Error("The source tab changed during refresh.");
+    if (tab.status !== "complete") continue;
+    const [frame] = await chrome.scripting.executeScript({
+      target:{tabId}, func:() => Boolean(document.querySelector("#page-number") && document.querySelector("img.page-view"))
+    });
+    if (frame?.documentId !== previousDocument && frame?.result) return frame.documentId;
+  } while (Date.now() < deadline);
+  throw new Error("The refreshed tab did not display the DocSend reader.");
+}
+
 async function exportDoc(tab: chrome.tabs.Tab, progress: (s:string)=>void) {
   const url = tab.url!;
   const pdf = new ImagePdf();
   let documentId: string | undefined;
   let total = 1;
+  let refreshedPage = 0;
   for (let page = 1; page <= total; page++) {
     try {
       const target: chrome.scripting.InjectionTarget = {tabId:tab.id!};
@@ -78,14 +96,25 @@ async function exportDoc(tab: chrome.tabs.Tab, progress: (s:string)=>void) {
       if (frame.result.error !== undefined) throw new Error(frame.result.error);
       documentId = frame.documentId;
       const image = frame.result;
-      if (page > 1 && total !== image.total) throw new Error("Page count changed.");
+      if ((page > 1 || refreshedPage === page) && total !== image.total) throw new Error("Page count changed.");
       total = image.total;
       progress(`Page ${page} / ${total}`);
       const source = new URL(image.src);
       if (source.origin !== media || source.pathname !== "/fetch/image" || source.username || source.password)
         throw new Error("Unsupported DocSend image origin.");
       const response = await fetch(source.href, { credentials:"omit", redirect:"error", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(30000) });
-      if (!response.ok) throw new Error("Image unavailable. Refresh the source tab and retry.");
+      if (!response.ok) {
+        const expires = Number(source.searchParams.get("Expires"));
+        const expired = expires > 0 && expires * 1000 <= Date.now();
+        if (refreshedPage !== page && (expired || response.status === 403 || response.status === 401)) {
+          progress(`Page ${page} / ${total} · Renewing image link`);
+          documentId = await refreshReader(tab.id!, url, documentId);
+          refreshedPage = page;
+          page--; // Retry this page before appending it to the PDF.
+          continue;
+        }
+        throw new Error(`Image server returned HTTP ${response.status}${refreshedPage === page ? " after refreshing the reader" : ""}.`);
+      }
       const bitmap = await createImageBitmap(await response.blob());
       try {
         if (bitmap.width !== image.width || bitmap.height !== image.height) throw new Error("Source image dimensions changed.");
