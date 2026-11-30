@@ -4,6 +4,7 @@
 <body>
 <header class="appbar"><div class="identity"><img class="app-icon" src="icons/icon-32.png" width="24" height="24" alt=""><h1>Gesner</h1><span id="source">Connecting…</span></div></header>
 <main>
+<section id="docsend-tools" hidden><button id="docsend-export">Export DocSend PDFs</button><div id="docsend-status" role="status"></div></section>
 <div class="ribbon" aria-label="Collection tools">
 <section class="tool-group source-tools"><h2>Data source</h2><div class="tool-row"><button id="detect">Detect tables</button><select id="candidate" aria-label="Detected structures" disabled><option>Choose a table or list</option></select><button id="another" title="Try another table" disabled>Next table</button></div></section>
 <section class="tool-group crawl-tools"><h2>Collection</h2><div class="tool-row"><select id="mode" aria-label="Crawl mode"><option value="next">Next button</option><option value="scroll">Infinite scroll</option></select><button id="pick" disabled>Locate “Next”</button><button id="start" class="primary" disabled>Start crawl</button><button id="stop" disabled>Stop</button></div><div class="settingsbar">
@@ -26,3 +27,4 @@
 <footer><p id="status" role="status" aria-live="polite">Ready.</p></footer>
 <script type="module" src="popup.js"></script>
 </body></html>
+<script type="module" src="docsend.js"></script>

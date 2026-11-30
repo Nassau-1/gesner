@@ -28,6 +28,8 @@ h1 { font-size:14px; font-weight:600; margin:0; white-space:nowrap; }
 #source { color:var(--muted); font-size:12px; border-left:1px solid var(--line); padding-left:12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .privacy { color:var(--muted); font-size:11px; white-space:nowrap; }
 main { min-height:0; flex:1; display:flex; flex-direction:column; }
+#docsend-tools { background:var(--surface); border-bottom:1px solid var(--line); padding:8px 12px; }
+#docsend-status { white-space:pre-line; max-height:6em; overflow:auto; overflow-wrap:anywhere; }
 .ribbon { flex:none; display:flex; flex-wrap:wrap; padding:10px 16px; gap:12px; background:var(--surface); border-bottom:1px solid var(--line); }
 .tool-group { min-width:0; padding-right:12px; border-right:1px solid var(--line); }
 .tool-group:last-child { border:0; padding-right:0; }

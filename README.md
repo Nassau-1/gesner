@@ -31,6 +31,8 @@ Rename columns, hide what you don't need, and filter your results before exporti
 
 Save an Excel file, download a CSV, or copy the rows to your clipboard.
 
+In Vivaldi, select DocSend document tabs with Ctrl-click. With a selected DocSend tab active, open Gesner. Enable DocSend PDF export on first use, then choose a folder once. Gesner saves one native-resolution PDF per document and reports any failed pages.
+
 Everything runs locally. No account, API key, or upload.
 
 ## Getting started

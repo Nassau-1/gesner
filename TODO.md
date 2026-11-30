@@ -1,4 +1,6 @@
 # Roadmap
+
+- Pilot the optional DocSend site grant and native folder picker on managed Vivaldi.
 v1.0.1 adds a signed internal MCI deployment channel to the existing local extraction features.
 
 Managed deployment follow-up:

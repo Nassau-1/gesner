@@ -1,5 +1,5 @@
 # Architecture
-The Manifest V3 service worker opens a separate extension window when the user clicks the toolbar action. Chrome grants activeTab access to that source tab; no persistent host permissions or background scraping is used.
+The Manifest V3 service worker opens a separate extension window on toolbar activation. Table collection uses activeTab. DocSend export snapshots highlighted tab IDs in the initiating window and uses optional site access for this explicit batch. See [ADR-006](decisions/ADR-006-docsend-export.md).
 
 ## Components
 - background.ts: toolbar event and workspace creation.

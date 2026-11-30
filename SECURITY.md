@@ -1,6 +1,10 @@
 # Security and privacy
 Scope: Gesner v1.0.0 and its build/test tooling.
 
+## DocSend export
+
+The optional DocSend workflow and its restricted image GET are described in [ADR-006](docs/decisions/ADR-006-docsend-export.md). The boundaries below describe ordinary table collection.
+
 ## Boundaries
 Runtime data flow: explicit toolbar activation → workspace → isolated top-frame extraction → in-memory preview → explicit local download/clipboard copy. No analytics, cloud AI, remote assets, external endpoints, persistent identifiers, browser storage or runtime dependencies.
 

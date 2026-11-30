@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · 2026-11-30
+
+- Export selected DocSend tabs to individual native-resolution PDFs in one chosen folder.
+
 ## 1.0.1 — 2026-11-02
 
 - Internal MCI CRX3 packaging with a stable private signing key, HTTPS update manifest and vendor-specific browser policies.

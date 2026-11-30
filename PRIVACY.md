@@ -11,7 +11,7 @@ The extension has no telemetry, analytics endpoint, account, tracking identifier
 Collected rows and settings exist in the workspace window's memory. They are not saved to browser storage or synchronized to a cloud account. Closing the workspace or clearing the session discards that in-memory data. Files and clipboard content you export remain under your control.
 
 ## Permissions
-activeTab grants temporary access following toolbar activation. scripting runs the extraction function in that tab. The release requests no permanent host access, cookies, history, storage or webRequest permissions.
+activeTab grants temporary access following toolbar activation. scripting runs the extraction function in that tab. For DocSend PDF export only, Gesner requests optional access to docsend.com and its supported image CDN. These grants persist until revoked. It reads the highlighted documents, retrieves their displayed page images from the CDN using credential-free GET requests, and writes PDFs to your chosen directory. Signed image addresses stay in memory. No document is uploaded.
 
 ## Other software and websites
 A source website can still collect data and issue requests when you click pagination controls or scroll. Your browser, operating system, clipboard manager, downloaded-file synchronization and other extensions have their own behavior and policies. This extension does not control them.
