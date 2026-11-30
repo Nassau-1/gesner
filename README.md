@@ -11,7 +11,7 @@ Extract tables and lists from any supported page. Export to Excel or CSV.
 
 **Free. Runs in your browser. No telemetry.**
 
-[Download for Chrome](https://github.com/Nassau-1/gesner/releases/latest) · [Getting started](#getting-started) · [Contribute](CONTRIBUTING.md)
+[Download for Vivaldi or Chrome](https://github.com/Nassau-1/gesner/releases/latest) · [Getting started](#getting-started) · [Contribute](CONTRIBUTING.md)
 
 </div>
 
@@ -37,12 +37,17 @@ Everything runs locally. No account, API key, or upload.
 
 ## Getting started
 
-1. [Download the extension](https://github.com/Nassau-1/gesner/releases/latest) and unzip it.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and select the extracted folder.
-4. Open a website, click the extension, then **Detect tables**.
+### Install in Vivaldi or Chrome
 
-Vivaldi users can use `vivaldi://extensions` for the same manual flow. A Company Portal **web link** to this repository does not install an extension.
+1. Open the [latest release](https://github.com/Nassau-1/gesner/releases/latest). Under **Assets**, download the extension ZIP named for the release, currently [gesner-1.0.4.zip](https://github.com/Nassau-1/gesner/releases/download/v1.0.4/gesner-1.0.4.zip).
+2. Extract the ZIP to a folder you can keep. Open `vivaldi://extensions` in Vivaldi or `chrome://extensions` in Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`. The Gesner extension card shows the installed version.
+
+### Update an existing unpacked copy
+
+Close the Gesner workspace. Extract the new ZIP into the same extension folder, replacing its files. Click **Reload** on the Gesner card and check that it shows **1.0.4**.
+
+To export DocSend PDFs, Ctrl-click the document tabs in Vivaldi, then open Gesner with one of those tabs active. On first use, click **Enable DocSend PDF export**. Click **Choose folder and export PDFs** and select a folder for the batch.
 
 For managed MCI Windows computers, see [internal browser deployment](deployment/mci/README.md). This separate signed channel targets Vivaldi, Chrome, Brave and Chromium; support must be verified on the target device.
 
